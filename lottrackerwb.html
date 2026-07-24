@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Lot Tracker System</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background:#f4f7fb;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+color:#1f4e79;
+}
+
+.subtitle{
+text-align:center;
+color:#555;
+}
+
+
+.summary{
+display:flex;
+gap:15px;
+justify-content:center;
+flex-wrap:wrap;
+margin:20px 0;
+}
+
+
+.box{
+background:white;
+width:180px;
+padding:15px;
+text-align:center;
+border-radius:10px;
+box-shadow:0 2px 8px #ccc;
+}
+
+
+.box p{
+font-size:30px;
+font-weight:bold;
+margin:5px;
+}
+
+
+.card{
+background:white;
+padding:20px;
+margin-top:20px;
+border-radius:10px;
+box-shadow:0 2px 8px #ccc;
+}
+
+
+label{
+display:block;
+font-weight:bold;
+margin-top:10px;
+}
+
+
+input, textarea{
+
+width:100%;
+padding:10px;
+margin-top:5px;
+border:1px solid #aaa;
+border-radius:5px;
+box-sizing:border-box;
+
+}
+
+
+textarea{
+height:120px;
+}
+
+
+button{
+
+background:#1f77d0;
+color:white;
+border:none;
+padding:10px 15px;
+margin-top:15px;
+border-radius:5px;
+cursor:pointer;
+
+}
+
+
+button:hover{
+opacity:.8;
+}
+
+
+table{
+
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+
+}
+
+
+th{
+
+background:#1f4e79;
+color:white;
+padding:10px;
+
+}
+
+
+td{
+
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:center;
+
+}
+
+
+.pending{
+
+color:orange;
+font-weight:bold;
+
+}
+
+
+.received{
+
+color:green;
+font-weight:bold;
+
+}
+
+
+.actions{
+
+display:flex;
+gap:10px;
+justify-content:center;
+margin-top:20px;
+
+}
+
+/* MODAL WINDOW FOR DOT PASSWORD STYLING */
+.modal-overlay {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0, 0, 0, 0.5);
+justify-content: center;
+align-items: center;
+z-index: 1000;
+}
+
+.modal-box {
+background: white;
+padding: 25px;
+border-radius: 10px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+width: 320px;
+text-align: center;
+}
+
+.modal-box h3 {
+margin-top: 0;
+color: #1f4e79;
+}
+
+.modal-btn-group {
+display: flex;
+gap: 10px;
+justify-content: center;
+margin-top: 15px;
+}
+
+.btn-cancel {
+background: #6c757d;
+}
+
+.btn-danger {
+background: #dc3545;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h1>📦 Lot Tracker System</h1>
+
+<p class="subtitle">
+Die Attach ➜ Wirebond Lot Monitoring
+</p>
+
+
+<div class="summary">
+
+
+<div class="box">
+<h3>Total</h3>
+<p id="totalCount">0</p>
+</div>
+
+
+<div class="box">
+<h3>Pending</h3>
+<p id="pendingCount">0</p>
+</div>
+
+
+<div class="box">
+<h3>Received</h3>
+<p id="receivedCount">0</p>
+</div>
+
+
+</div>
+
+<!-- DELIVER SECTION -->
+
+<div class="card">
+
+<h2>🚚 Deliver Lots</h2>
+
+
+<label>
+Lot Number(s)
+</label>
+
+<textarea 
+id="lotInput"
+placeholder="Enter lot numbers (one lot per line)">
+</textarea>
+
+
+
+<label>
+Delivered By
+</label>
+
+<input 
+id="deliveredBy"
+type="text"
+placeholder="Enter name of person delivering">
+
+
+
+<button onclick="deliverLots()">
+Save Delivered Lots
+</button>
+
+
+</div>
+
+
+
+
+<!-- RECEIVE SECTION -->
+
+<div class="card">
+
+<h2>✅ Receive Lots</h2>
+
+
+<label>
+Received By
+</label>
+
+<input
+id="receivedBy"
+type="text"
+placeholder="Enter name of receiver">
+
+
+
+<button onclick="receiveLots()">
+Receive Pending Lots
+</button>
+
+
+</div>
+
+
+
+
+
+<div class="actions">
+
+
+<button onclick="exportExcel()">
+📊 Export Excel
+</button>
+
+
+<button class="btn-danger" onclick="openPasswordModal()">
+🗑 Clear History
+</button>
+
+
+</div>
+
+
+
+
+
+<!-- HISTORY TABLE -->
+
+<div class="card">
+
+
+<h2>📋 Lot History</h2>
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>No.</th>
+
+<th>Lot Number</th>
+
+<th>Delivered By</th>
+
+<th>Delivered Time</th>
+
+<th>Received By</th>
+
+<th>Received Time</th>
+
+<th>Status</th>
+
+<th>Action</th>
+
+
+</tr>
+
+</thead>
+
+
+
+<tbody id="lotTable">
+
+</tbody>
+
+
+
+</table>
+
+
+</div>
+
+
+</div>
+
+<!-- HIDDEN MASKED PASSWORD MODAL -->
+<div id="passwordModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>🔑 Admin Verification</h3>
+    <label for="adminPasswordInput">Enter Admin Password:</label>
+    <input type="password" id="adminPasswordInput" placeholder="••••••••">
+    <div class="modal-btn-group">
+      <button class="btn-cancel" onclick="closePasswordModal()">Cancel</button>
+      <button class="btn-danger" onclick="verifyAndClearHistory()">Confirm Clear</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+
+let records = [];
+
+
+// SAVE STORAGE ONLY (LIGHTWEIGHT PATHWAY FOR INSTANT CLOSES)
+function justSave() {
+    localStorage.setItem("lotTracker", JSON.stringify(records));
+}
+
+// SAVE TO BROWSER WITH COMPLETE UI REDRAWS
+function saveData(){
+    justSave();
+    updateSummary();
+    renderTable();
+}
+
+
+
+
+// UPDATE COUNTER
+function updateSummary(){
+
+let pending = records.filter(
+r => r.status === "Pending"
+).length;
+
+
+let received = records.filter(
+r => r.status === "Received"
+).length;
+
+
+document.getElementById("totalCount").innerHTML =
+records.length;
+
+
+document.getElementById("pendingCount").innerHTML =
+pending;
+
+
+document.getElementById("receivedCount").innerHTML =
+received;
+
+}
+
+
+
+
+// DELIVER LOTS
+function deliverLots(){
+
+
+let lotsText =
+document.getElementById("lotInput").value.trim();
+
+
+let delivered =
+document.getElementById("deliveredBy").value.trim();
+
+
+
+if(lotsText === ""){
+
+alert("Please enter lot number.");
+
+return;
+
+}
+
+
+
+if(delivered === ""){
+
+alert("Please enter Delivered By.");
+
+return;
+
+}
+
+
+
+let time =
+new Date().toLocaleString();
+
+
+
+let lots =
+lotsText.split("\n");
+
+
+
+lots.forEach(function(lot){
+
+
+lot = lot.trim();
+
+
+if(lot === "") return;
+
+
+
+let existing =
+records.find(
+r => r.lot === lot
+);
+
+
+
+if(existing){
+
+return;
+
+}
+
+
+
+records.push({
+
+lot:lot,
+
+deliveredBy:delivered,
+
+deliveredTime:time,
+
+receivedBy:"",
+
+receivedTime:"",
+
+status:"Pending"
+
+});
+
+
+});
+
+
+
+document.getElementById("lotInput").value="";
+
+document.getElementById("deliveredBy").value="";
+
+
+saveData();
+
+
+alert("Delivered lots saved.");
+
+}
+
+
+
+
+// RECEIVE LOTS
+function receiveLots(){
+
+
+let receiver =
+document.getElementById("receivedBy").value.trim();
+
+
+
+if(receiver === ""){
+
+alert("Please enter Receiver.");
+
+return;
+
+}
+
+
+
+let time =
+new Date().toLocaleString();
+
+
+
+records.forEach(function(item){
+
+
+if(item.status === "Pending"){
+
+
+item.receivedBy =
+receiver;
+
+
+item.receivedTime =
+time;
+
+
+item.status =
+"Received";
+
+
+}
+
+
+});
+
+
+
+document.getElementById("receivedBy").value="";
+
+
+saveData();
+
+
+alert("Lots received successfully.");
+
+}
+
+
+// DISPLAY HISTORY TABLE
+function renderTable(){
+
+let table =
+document.getElementById("lotTable");
+
+
+table.innerHTML = "";
+
+
+records.forEach(function(item,index){
+
+
+let row =
+table.insertRow();
+
+
+row.innerHTML = `
+
+<td>${index + 1}</td>
+
+<td>${item.lot}</td>
+
+<td>${item.deliveredBy}</td>
+
+<td>${item.deliveredTime}</td>
+
+<td>${item.receivedBy || "Waiting"}</td>
+
+<td>${item.receivedTime || ""}</td>
+
+<td>
+<span class="${
+item.status === "Received"
+?
+"received"
+:
+"pending"
+}">
+${item.status}
+</span>
+</td>
+
+
+<td>
+<button class="btn-danger" onclick="deleteLot(${index})">
+Delete
+</button>
+</td>
+
+`;
+
+
+});
+
+
+}
+
+
+
+
+
+// DELETE LOT
+function deleteLot(index){
+
+
+let confirmDelete =
+confirm("Delete this lot record?");
+
+
+if(confirmDelete){
+
+
+records.splice(index,1);
+
+
+saveData();
+
+
+}
+
+
+}
+
+
+
+
+
+// EXPORT TO EXCEL
+function exportExcel(){
+
+
+let csv =
+"Lot Number,Delivered By,Delivered Time,Received By,Received Time,Status\n";
+
+
+
+records.forEach(function(item){
+
+
+csv +=
+`"${item.lot}","${item.deliveredBy}","${item.deliveredTime}","${item.receivedBy}","${item.receivedTime}","${item.status}"\n`;
+
+
+});
+
+
+
+let file =
+new Blob(
+[csv],
+{
+type:"text/csv"
+}
+);
+
+
+
+let link =
+document.createElement("a");
+
+
+
+link.href =
+URL.createObjectURL(file);
+
+
+
+link.download =
+"Lot_Tracker_History.csv";
+
+
+
+link.click();
+
+
+}
+
+
+// MODAL CONTROL INTERACTION SCRIPTS
+
+function openPasswordModal() {
+  document.getElementById("adminPasswordInput").value = "";
+  document.getElementById("passwordModal").style.display = "flex";
+  document.getElementById("adminPasswordInput").focus();
+}
+
+function closePasswordModal() {
+  document.getElementById("passwordModal").style.display = "none";
+}
+
+function verifyAndClearHistory() {
+  const ADMIN_PASSWORD = "WB2026";
+  const password = document.getElementById("adminPasswordInput").value;
+
+  if (password !== ADMIN_PASSWORD) {
+    alert("❌ Incorrect password!");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to clear all history?")) {
+    closePasswordModal();
+    return;
+  }
+
+  records = [];
+  saveData();
+  closePasswordModal();
+  alert("✅ History has been cleared.");
+}
+
+// Bind "Enter" key on keyboard inside modal for easy submission
+document.getElementById("adminPasswordInput").addEventListener("keyup", function(event) {
+  if (event.key === "Enter") {
+    verifyAndClearHistory();
+  }
+});
+
+
+// LOAD SAVED DATA & WINDOW CLOSE LISTENERS
+
+window.onload = function(){
+
+
+let saved =
+localStorage.getItem("lotTracker");
+
+
+
+if(saved){
+
+
+records =
+JSON.parse(saved);
+
+
+}
+
+
+
+updateSummary();
+
+
+renderTable();
+
+
+};
+
+// Desktop browser tab exit execution hook [1]
+window.addEventListener("beforeunload", function (e) {
+    justSave();
+});
+
+// Mobile platform minimization safety hook [1]
+window.addEventListener("pagehide", function (e) {
+    justSave();
+});
+
+// Legacy close safety fallback execution hook [1]
+window.addEventListener("unload", function (e) {
+    justSave();
+});
+
+</script>
+
+
+</body>
+
+</html>
